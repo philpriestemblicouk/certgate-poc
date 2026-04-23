@@ -1,0 +1,37 @@
+services:
+  step-ca:
+    image: smallstep/step-ca:latest
+    container_name: certgate-ca
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./step-ca:/home/step
+    environment:
+      - DOCKER_STEPCA_INIT_NAME=CertGate Root
+      - DOCKER_STEPCA_INIT_DNS_NAMES=localhost,step-ca
+      - DOCKER_STEPCA_INIT_PROVISIONER_NAME=admin
+      - DOCKER_STEPCA_INIT_PASSWORD_FILE=/home/step/password.txt
+      - DOCKER_STEPCA_INIT_ACME=false
+    networks:
+      - certgate
+    restart: unless-stopped
+
+  freeradius:
+    image: freeradius/freeradius-server:3.2.3
+    container_name: certgate-radius
+    ports:
+      - "1812:1812/udp"
+      - "1813:1813/udp"
+    volumes:
+      - ./freeradius/config:/etc/raddb
+      - ./certs:/etc/raddb/certs-local
+    command: -X
+    networks:
+      - certgate
+    depends_on:
+      - step-ca
+    restart: unless-stopped
+
+networks:
+  certgate:
+    driver: bridge
