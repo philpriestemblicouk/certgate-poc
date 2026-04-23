@@ -24,7 +24,7 @@ eap {
 	#  then that EAP type takes precedence over the
 	#  default type configured here.
 	#
-	default_eap_type = md5
+	default_eap_type = tls
 
 	#  A list is maintained to correlate EAP-Response
 	#  packets with EAP-Request packets.  After a
@@ -175,8 +175,10 @@ eap {
 	#  authenticate via EAP-TLS!  This is likely not what you want.
 	#
 	tls-config tls-common {
-		private_key_password = whatever
-		private_key_file = ${certdir}/server.pem
+		private_key_password =
+		private_key_file = /etc/raddb/certs-local/radius.key
+		certificate_file = /etc/raddb/certs-local/radius.crt
+		ca_file = /etc/raddb/certs-local/ca.crt
 
 		#  If Private key & Certificate are located in
 		#  the same file, then private_key_file &
@@ -665,7 +667,8 @@ eap {
 			#  You should also delete all of the files
 			#  in the directory when the server starts.
 			#
-		#	tmpdir = /tmp/radiusd
+			# tmpdir = /tmp/radiusd
+			# client = "/usr/bin/openssl verify -CAfile ..."
 
 			#  The command used to verify the client cert.
 			#  We recommend using the OpenSSL command-line
